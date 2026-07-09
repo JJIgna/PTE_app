@@ -1,6 +1,6 @@
 services:
   PTE:
-    image: leviaj/psyco_autog
+    image: leviaj/pte:${PTE_VERSION}
     volumes:
-      - .\mounts\submission:/autograder/submission
-      - .\mounts\results:/autograder/results
+      - .\submission:/autograder/submission
+      - .\results:/autograder/results

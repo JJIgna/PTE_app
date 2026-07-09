@@ -1,0 +1,16 @@
+{
+    "tests": [
+        {
+            "name": "test_Query1 (test_HW1.Assigment1)",
+            "score": 1,
+            "max_score": 1,
+            "status": "passed",
+            "visibility": "visible",
+            "number": "1"
+        }
+    ],
+    "leaderboard": [],
+    "visibility": "visible",
+    "execution_time": "0.03",
+    "score": 1
+}
