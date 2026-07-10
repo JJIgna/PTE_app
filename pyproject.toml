@@ -8,6 +8,4 @@ dependencies = [
     "fastapi[standard]>=0.139.0",
     "httpx>=0.28.1",
     "pydantic>=2.13.4",
-    "pypiwin32>=223",
-    "setuptools>=83.0.0",
 ]
