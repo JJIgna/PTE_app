@@ -2,5 +2,5 @@ services:
   PTE:
     image: leviaj/pte:${PTE_VERSION}
     volumes:
-      - .\submission:/autograder/submission
-      - .\results:/autograder/results
+      - ./submission:/autograder/submission
+      - ./results:/autograder/results

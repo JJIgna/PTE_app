@@ -26,4 +26,3 @@ def results():
     with p.open() as f:
         content = json.load(f)
     return content
-
