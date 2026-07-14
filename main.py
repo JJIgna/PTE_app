@@ -1,7 +1,7 @@
 from fastapi import FastAPI, UploadFile
 from schemas import Submission
 from pathlib import Path
-from subprocess import run
+from dockerManager import run_container
 import json
 
 app = FastAPI()
@@ -21,7 +21,8 @@ def submit(file: UploadFile):
 
 @app.get("/results")
 def results():
-    run("docker compose run --rm PTE", shell=True)
+    r = run_container()
+    print(r)
     p = Path("./results/results.json")
     with p.open() as f:
         content = json.load(f)

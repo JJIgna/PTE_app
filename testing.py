@@ -27,7 +27,7 @@ with httpx.Client(transport=transport, base_url="http://docker", headers={"X-Reg
     }
 
     payload_container = {
-        "Image": "sha256:72ba646b4f39fe04bb6fee2500566700366bd56b1d9bb174f2baf126d9439ff9",
+        "Image": "sha256:f10d63e258c342cf257142bd017b7bdd6f458e0aa7cc5d6813345c6cd3e39b5c",
         "HostConfig": {
             "Binds": [
                 "/home/jjign/linux_dev/PTE_app/submission:/autograder/submission",
@@ -44,9 +44,9 @@ with httpx.Client(transport=transport, base_url="http://docker", headers={"X-Reg
     #d = client.delete("/images/",
     #                  headers=auth_header)
 
-    #g = client.get("/images/json", headers=auth_header)
-    #print(g)
-    #print(g.json())
+    g = client.get("/images/json")
+    print(g)
+    print(g.json())
 
     #c = client.post("/containers/create", json=payload_container)
     #print(c)
@@ -62,5 +62,5 @@ with httpx.Client(transport=transport, base_url="http://docker", headers={"X-Reg
       #  for line in c1.iter_lines():
        #     print(line)
 
-    #s = client.delete("/containers/1a0a7694d46369e87edbcae0908c88079fcabdadcf3b34032fde7702e15717df")
+    #s = client.delete("/containers/4a23948ad2dacce08cea9b48b570592ee1086200e9383a0d487b9f88d9315275")
     #print(s)
