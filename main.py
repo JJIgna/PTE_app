@@ -1,30 +1,26 @@
-<<<<<<< HEAD
-=======
-from fastapi import FastAPI, UploadFile, Depends
-from schemas import Submission
-from pathlib import Path
-from dockerManager import run_container
->>>>>>> 9962aae (sync)
 import json
 from pathlib import Path
-
-from fastapi import FastAPI, UploadFile
-
-from dockerManager import run_container
-from schemas import Submission
-
-# lifespan
-
 from typing import Annotated
 
+from fastapi import Depends, FastAPI, UploadFile
+from fastapi.concurrency import asynccontextmanager
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import models
-from database import Base, engine, get_db
+from database import engine, get_db
+from dockerManager import run_container
+from schemas import Submission
 
 # for endpoints that need a db connection db: Annotated[Sessoin, Depends(get_db())]
 # db.app(model)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    yield
+    await engine.dispose()
+
 
 app = FastAPI()
 
