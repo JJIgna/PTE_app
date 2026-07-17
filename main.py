@@ -1,14 +1,20 @@
-from fastapi import FastAPI, UploadFile
-from schemas import Submission
-from pathlib import Path
-from dockerManager import run_container
 import json
+from pathlib import Path
+
+from fastapi import FastAPI, UploadFile
+
+from dockerManager import run_container
+from schemas import Submission
+
+# lifespan
 
 app = FastAPI()
+
 
 @app.get("/")
 def home():
     return {"gretting": "Hello World"}
+
 
 @app.post("/sub", response_model=Submission)
 def submit(file: UploadFile):
@@ -18,6 +24,7 @@ def submit(file: UploadFile):
     content.close()
     Submission.file = file.filename
     return Submission
+
 
 @app.get("/results")
 def results():
