@@ -20,8 +20,8 @@ from database import Base
 #
 
 
-class User(Base):
-    __tablename__ = "user"
+class Pte_User(Base):
+    __tablename__ = "pte_user"
 
     # attributes
     screen_name: Mapped[str] = mapped_column(String, nullable=False)
@@ -34,7 +34,7 @@ class SubmittedFile(Base):
     # attributes
     name: Mapped[str] = mapped_column(String, nullable=False)
     content: Mapped[str] = mapped_column(String, nullable=False)
-    owner: Mapped[str] = mapped_column(String, ForeignKey("user.slu_name"))
+    owner: Mapped[str] = mapped_column(String, ForeignKey("pte_user.slu_name"))
     file_hash: Mapped[str] = mapped_column(String, primary_key=True, index=True)
 
 
@@ -47,7 +47,10 @@ class Result(Base):
         String, ForeignKey("environment.image"), primary_key=True
     )
     test_file: Mapped[str] = mapped_column(
-        String, ForeignKey("file.file_hash"), nullable=False
+        String, ForeignKey("file.file_hash"), primary_key=True
+    )
+    testee: Mapped[str] = mapped_column(
+        String, ForeignKey("pte_user.slu_name"), primary_key=True
     )
     score: Mapped[str] = mapped_column(String, nullable=False)
 

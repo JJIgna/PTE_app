@@ -1,16 +1,21 @@
-import json
-from pathlib import Path
+import hashlib
+from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, UploadFile, status
-from fastapi.concurrency import asynccontextmanager
+from fastapi import Depends, FastAPI, HTTPException, UploadFile, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 import models
 from database import engine, get_db
-from dockerManager import run_container
-from schemas import UserCreate, UserResponse
+from schemas import (
+    EnvironmentCreate,
+    EnvironmentResponse,
+    FileCreate,
+    FileResponse,
+    UserCreate,
+    UserResponse,
+)
 
 # for endpoints that need a db connection db: Annotated[Sessoin, Depends(get_db())]
 # db.app(model)
@@ -23,21 +28,99 @@ async def lifespan(_app: FastAPI):
     await engine.dispose()
 
 
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/")
-def home():
-    return {"gretting": "Hello World"}
+async def home():
+    return {"gretting": "hello I love tsting"}
 
 
 @app.post(
     "/api/create_user", response_model=UserResponse, status_code=status.HTTP_201_CREATED
 )
-def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
-    new_user = models.User(screen_name=user.screen_name, sluname=user.slu_name)
+async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
+    result = await db.execute(
+        select(models.Pte_User).where(models.Pte_User.slu_name == user.slu_name),
+    )
+    existing_user = result.scalars().first()
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="User under entered slu email already exists",
+        )
 
-    db.add(new_user)
-    db.commit
-    db.refresh(new_user)
-    return new_user
+    new_pte_user = models.Pte_User(screen_name=user.screen_name, slu_name=user.slu_name)
+
+    db.add(new_pte_user)
+    await db.commit()
+    db.refresh(new_pte_user)
+    return new_pte_user
+
+
+@app.post(
+    "/api/{user}/submit_file",
+    response_model=FileResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def submit_file(
+    file: UploadFile, user, db: Annotated[AsyncSession, Depends(get_db)]
+):
+    result = await db.execute(
+        select(models.Pte_User).where(models.Pte_User.slu_name == user),
+    )
+    existing_user = result.scalars().first()
+    if not existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="user does not exist",
+        )
+
+    f = await file.read()
+    file_hash = hashlib.file_digest(file.file, "sha256").hexdigest()
+
+    result = await db.execute(
+        select(models.SubmittedFile).where(models.SubmittedFile.file_hash == file_hash),
+    )
+    existing_file = result.scalars().first()
+    if existing_file:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File already exists",
+        )
+
+    new_file = models.SubmittedFile(
+        name=file.filename, content=f, owner=user, file_hash=file_hash
+    )
+
+    db.add(new_file)
+    await db.commit()
+    await db.refresh(new_file)
+
+    return new_file
+
+
+@app.post(
+    "/api/create_environment",
+    response_model=EnvironmentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_environment(
+    env: EnvironmentCreate, db: Annotated[AsyncSession, Depends(get_db)]
+):
+    result = await db.execute(
+        select(models.Environment).where(models.Environment.image == env.image),
+    )
+    existing_image = result.scalars().first()
+    if existing_image:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="image already exists",
+        )
+
+    new_image = models.Environment(image=env.image)
+
+    db.add(new_image)
+    await db.commit()
+    await db.refresh(new_image)
+    return new_image

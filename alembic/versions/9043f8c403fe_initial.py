@@ -1,8 +1,8 @@
 """initial
 
-Revision ID: 1f889b20528c
+Revision ID: 9043f8c403fe
 Revises: 
-Create Date: 2026-09-21 14:03:14.267248
+Create Date: 2026-09-24 13:25:40.066234
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '1f889b20528c'
+revision: str = '9043f8c403fe'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -26,18 +26,18 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('image')
     )
     op.create_index(op.f('ix_environment_image'), 'environment', ['image'], unique=False)
-    op.create_table('user',
+    op.create_table('pte_user',
     sa.Column('screen_name', sa.String(), nullable=False),
     sa.Column('slu_name', sa.String(), nullable=False),
     sa.PrimaryKeyConstraint('slu_name')
     )
-    op.create_index(op.f('ix_user_slu_name'), 'user', ['slu_name'], unique=False)
+    op.create_index(op.f('ix_pte_user_slu_name'), 'pte_user', ['slu_name'], unique=False)
     op.create_table('file',
     sa.Column('name', sa.String(), nullable=False),
     sa.Column('content', sa.String(), nullable=False),
     sa.Column('owner', sa.String(), nullable=False),
     sa.Column('file_hash', sa.String(), nullable=False),
-    sa.ForeignKeyConstraint(['owner'], ['user.slu_name'], ),
+    sa.ForeignKeyConstraint(['owner'], ['pte_user.slu_name'], ),
     sa.PrimaryKeyConstraint('file_hash')
     )
     op.create_index(op.f('ix_file_file_hash'), 'file', ['file_hash'], unique=False)
@@ -59,8 +59,8 @@ def downgrade() -> None:
     op.drop_table('result')
     op.drop_index(op.f('ix_file_file_hash'), table_name='file')
     op.drop_table('file')
-    op.drop_index(op.f('ix_user_slu_name'), table_name='user')
-    op.drop_table('user')
+    op.drop_index(op.f('ix_pte_user_slu_name'), table_name='pte_user')
+    op.drop_table('pte_user')
     op.drop_index(op.f('ix_environment_image'), table_name='environment')
     op.drop_table('environment')
     # ### end Alembic commands ###
