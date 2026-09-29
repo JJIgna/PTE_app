@@ -42,7 +42,7 @@ class Result(Base):
     __tablename__ = "result"
 
     # attributes
-    json: Mapped[str] = mapped_column(String, nullable=False)
+    result_json: Mapped[str] = mapped_column(String, nullable=False)
     env: Mapped[str] = mapped_column(
         String, ForeignKey("environment.image"), primary_key=True
     )

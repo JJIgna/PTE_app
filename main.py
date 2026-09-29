@@ -13,6 +13,8 @@ from schemas import (
     EnvironmentResponse,
     FileCreate,
     FileResponse,
+    ResultCreate,
+    ResultResponse,
     UserCreate,
     UserResponse,
 )
@@ -73,7 +75,7 @@ async def submit_file(
     if not existing_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="user does not exist",
+            detail="file owner does not exist",
         )
 
     f = await file.read()
@@ -124,3 +126,55 @@ async def create_environment(
     await db.commit()
     await db.refresh(new_image)
     return new_image
+
+
+@app.post(
+    "/api/add_results",
+    response_model=ResultResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_results(
+    result: ResultCreate, db: Annotated[AsyncSession, Depends(get_db)]
+):
+    user_check = await db.execute(
+        select(models.Pte_User).where(models.Pte_User.slu_name == result.testee),
+    )
+    existing_user = user_check.scalars().first()
+    if not existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="testee does not exist",
+        )
+
+    image_check = await db.execute(
+        select(models.Environment).where(models.Environment.image == result.env),
+    )
+    existing_image = image_check.scalars().first()
+    if not existing_image:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="test does not exist",
+        )
+
+    file_check = await db.execute(
+        select(models.SubmittedFile).where(models.SubmittedFile.file_hash == result.file),
+    )
+    existing_file = file_check.scalars().first()
+    if not existing_file:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File does not exist",
+        )
+    
+    new_result = models.Result(
+        result_json = result.result_json,
+        env = result.env,
+        test_file = result.file,
+        testee = result.testee,
+        score = result.score
+    )
+
+    db.add(new_result)
+    await db.commit()
+    await db.refresh(new_result)
+    return new_result 

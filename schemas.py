@@ -16,9 +16,7 @@ class UserResponse(UserBase):
 
 class FileBase(BaseModel):
     name: str
-    content: str
     owner: str
-    file_hash: str
 
 
 class FileCreate(FileBase):
@@ -27,6 +25,9 @@ class FileCreate(FileBase):
 
 class FileResponse(FileBase):
     model_config = ConfigDict(from_attributes=True)
+
+    content: str
+    file_hash: str
 
 
 class EnvironmentBase(BaseModel):
@@ -42,10 +43,11 @@ class EnvironmentResponse(EnvironmentBase):
 
 
 class ResultBase(BaseModel):
-    json: str
+    result_json: str
     env: str
     file: str
     score: str
+    testee: str
 
 
 class ResultCreate(BaseModel):
