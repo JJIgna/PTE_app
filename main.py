@@ -78,7 +78,9 @@ async def submit_file(
             detail="file owner does not exist",
         )
 
-    f = await file.read()
+    f = file.file
+    content = f.read().decode("utf-8")
+    f.seek(0)
     file_hash = hashlib.file_digest(file.file, "sha256").hexdigest()
 
     result = await db.execute(
@@ -92,7 +94,7 @@ async def submit_file(
         )
 
     new_file = models.SubmittedFile(
-        name=file.filename, content=f, owner=user, file_hash=file_hash
+        name=file.filename, content=content, owner=user, file_hash=file_hash
     )
 
     db.add(new_file)
@@ -157,7 +159,9 @@ async def add_results(
         )
 
     file_check = await db.execute(
-        select(models.SubmittedFile).where(models.SubmittedFile.file_hash == result.file),
+        select(models.SubmittedFile).where(
+            models.SubmittedFile.file_hash == result.file
+        ),
     )
     existing_file = file_check.scalars().first()
     if not existing_file:
@@ -165,16 +169,16 @@ async def add_results(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="File does not exist",
         )
-    
+
     new_result = models.Result(
-        result_json = result.result_json,
-        env = result.env,
-        test_file = result.file,
-        testee = result.testee,
-        score = result.score
+        result_json=result.result_json,
+        env=result.env,
+        test_file=result.file,
+        testee=result.testee,
+        score=result.score,
     )
 
     db.add(new_result)
     await db.commit()
     await db.refresh(new_result)
-    return new_result 
+    return new_result
