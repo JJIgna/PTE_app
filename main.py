@@ -11,7 +11,6 @@ from database import engine, get_db
 from schemas import (
     EnvironmentCreate,
     EnvironmentResponse,
-    FileCreate,
     FileResponse,
     ResultCreate,
     ResultResponse,
