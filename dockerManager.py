@@ -19,11 +19,11 @@ auth_header = {"X-Registry-Auth": auth}
 transport = httpx.HTTPTransport(uds="/var/run/docker.sock")
 url = "http://docker"
 
-def add_image():
+def add_image(image: str):
     with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
         client.post("/images/create",
                     json={
-                        "fromImage": ""
+                        "fromImage": image
                     })
 
 def run_container():

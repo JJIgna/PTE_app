@@ -1,66 +1,81 @@
-import httpx
-import json
 import base64
-import dotenv
+import json
 
-# set up client
-# credentials
+import dotenv
+import httpx
+
 dot_env = dotenv.find_dotenv()
-token = dotenv.get_key(dot_env, 'DOCKER_CRED')
+token = dotenv.get_key(dot_env, "DOCKER_CRED")
+
 cred = {
     "username": "leviaj",
     "password": token,
-    "serveraddress": "https://index.docker.io/v1/"
+    "serveraddress": "https://index.docker.io/v1/",
 }
+
 auth = base64.b64encode(json.dumps(cred).encode()).decode()
 auth_header = {"X-Registry-Auth": auth}
 
 transport = httpx.HTTPTransport(uds="/var/run/docker.sock")
-with httpx.Client(transport=transport, base_url="http://docker", headers={"X-Registry-Auth": auth}) as client:
+url = "http://docker"
+
+def add_image():
+    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
+        c = client.post("/images/create",
+                    params={
+                        "fromImage": "leviaj/pte:test1"
+                    })
+
+        print(c)
+
+def list_image():
+    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
+        c = client.get("/images/json")
+
+        print(c)
+
+        content = c.json()
+
+        for i in content:
+          print(i)
+          print("\n")
+
+def run_pte():
+    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
+        c = client.post("/containers/create",
+                        params={
+                            "name":"test1"
+                        },
+                        json={
+                            "Image":"leviaj/pte:test1",
+                            "HostConfig":{
+                                "UsernsMode":""
+                            }
+                        }
+                        )
+        print(c)
+
+        s = client.post("/containers/test1/start")
+        print(s)
+
+        w = client.post("/containers/test1/wait")
+        print(w)
 
 
+def list_con():
+    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
+        c = client.get("/containers/json",
+                       params={
+                           "all":"True"
+                       })
 
-    # payload
-    payload_image = {
-        "fromImage": "leviaj/pte:app_test",
-        "fromSrc": "https://hub.docker.com/repository/docker/leviaj/pte"
-    }
+        print(c)
 
-    payload_container = {
-        "Image": "sha256:f10d63e258c342cf257142bd017b7bdd6f458e0aa7cc5d6813345c6cd3e39b5c",
-        "HostConfig": {
-            "Binds": [
-                "/home/jjign/linux_dev/PTE_app/submission:/autograder/submission",
-                "/home/jjign/linux_dev/PTE_app/results:/autograder/results"
-            ]
-        }
-    }
+        content = c.json()
 
-    #with client.stream("POST", "/images/create", params=payload_image) as p:
-     #   print(p)
-      #  for line in p.iter_lines():
-       #     print(line)
+        for i in content:
+          print(i)
+          print("\n")
 
-    #d = client.delete("/images/",
-    #                  headers=auth_header)
-
-    g = client.get("/images/json")
-    print(g)
-    print(g.json())
-
-    #c = client.post("/containers/create", json=payload_container)
-    #print(c)
-    #print(c.json())
-
-    #with client.stream("Post", "/containers/1a0a7694d46369e87edbcae0908c88079fcabdadcf3b34032fde7702e15717df/start") as c1:
-     #   print(c1)
-      #  for line in c1.iter_lines():
-       #     print(line)
-
-    #with client.stream("Post", "/containers/1a0a7694d46369e87edbcae0908c88079fcabdadcf3b34032fde7702e15717df/stop") as c1:
-     #   print(c1)
-      #  for line in c1.iter_lines():
-       #     print(line)
-
-    #s = client.delete("/containers/4a23948ad2dacce08cea9b48b570592ee1086200e9383a0d487b9f88d9315275")
-    #print(s)
+if __name__ == "__main__":
+    list_con()
