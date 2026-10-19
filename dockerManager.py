@@ -19,40 +19,59 @@ auth_header = {"X-Registry-Auth": auth}
 transport = httpx.HTTPTransport(uds="/var/run/docker.sock")
 url = "http://docker"
 
-def add_image(image: str):
+def add_image():
     with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
-        client.post("/images/create",
-                    json={
-                        "fromImage": image
+        c = client.post("/images/create",
+                    params={
+                        "fromImage": "leviaj/pte:test1"
                     })
 
-def run_container():
-    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
-        c = client.post(
-            "/containers/create",
-            json={
-                "Image": "leviaj/pte:arm",
-                "HostConfig": {
-                    "Binds": [
-                        "/home/jjigna23/summer26/PTE_app/submission:/autograder/submission",
-                        "/home/jjigna23/summer26/PTE_app/results:/autograder/results",
-                    ]
-                },
-            },
-        )
         print(c)
-        cid = c.json()["Id"]
 
-        with client.stream("POST", f"/containers/{cid}/start") as s:
-            print(s)
-            for line in s.iter_lines():
-                print(line)
+def list_image():
+    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
+        c = client.get("/images/json")
 
-        w = client.post(f"/containers/{cid}/wait")
-        print(w)
-        print(w.json())
+        print(c)
 
-        d = client.delete(f"/containers/{cid}")
-        print(d)
+        content = c.json()
 
-        return 0
+        for i in content:
+          print(i)
+          print("\n")
+
+def run_contianer(image: str, fHash: str, slu_name: str):
+    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
+        c = client.post("/containers/create",
+                        json={
+                            "Image":"leviaj/pte:test1",
+                            "ENV":[f"IMAGE={image}", 
+                                   f"HASH={fHash}",
+                                   f"SLU_NAME={slu_name}"],
+                            "HostConfig":{
+                                "UsernsMode":""
+                            }
+                        }
+                        )
+        id = c.json()["Id"]
+
+        client.post(f"/containers/{id}/start")
+
+        client.post(f"/containers/{id}/wait")
+
+        client.delete(f"/containers/{id}")
+
+def list_con():
+    with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
+        c = client.get("/containers/json",
+                       params={
+                           "all":"True"
+                       })
+
+        print(c)
+
+        content = c.json()
+
+        for i in content:
+          print(i)
+          print("\n")

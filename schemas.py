@@ -56,3 +56,12 @@ class ResultCreate(BaseModel):
 
 class ResultResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+class ResultIdentify(BaseModel):
+    image: str
+    fHash: str
+    slu_name: str
+
+class GetResult(BaseModel):
+    json: str
+    score: str

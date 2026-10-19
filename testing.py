@@ -40,26 +40,30 @@ def list_image():
           print(i)
           print("\n")
 
-def run_pte():
+def run_pte(image: str, fHash: str, slu_name: str):
     with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
         c = client.post("/containers/create",
-                        params={
-                            "name":"test1"
-                        },
                         json={
                             "Image":"leviaj/pte:test1",
+                            "ENV":[f"IMAGE={image}", 
+                                   f"HASH={fHash}",
+                                   f"SLU_NAME={slu_name}"],
                             "HostConfig":{
                                 "UsernsMode":""
                             }
                         }
                         )
         print(c)
+        id = c.json()["Id"]
 
-        s = client.post("/containers/test1/start")
+        s = client.post(f"/containers/{id}/start")
         print(s)
 
-        w = client.post("/containers/test1/wait")
+        w = client.post(f"/containers/{id}/wait")
         print(w)
+
+        r = client.delete(f"/containers/{id}")
+        print(r)
 
 
 def list_con():
@@ -78,4 +82,4 @@ def list_con():
           print("\n")
 
 if __name__ == "__main__":
-    list_con()
+  run_pte("homework 2", "ca236b0d7cb051219958d04b4e5d0f6ff1d34d5abe72f0f24ea69b4a5ddb7d11", "jjigna23")

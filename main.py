@@ -8,11 +8,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import models
 from database import engine, get_db
+from dockerManager import run_contianer
 from schemas import (
     EnvironmentCreate,
     EnvironmentResponse,
     FileResponse,
+    GetResult,
     ResultCreate,
+    ResultIdentify,
     ResultResponse,
     UserCreate,
     UserResponse,
@@ -37,6 +40,7 @@ async def home():
     return {"gretting": "hello I love tsting"}
 
 
+# create user
 @app.post(
     "/api/create_user", response_model=UserResponse, status_code=status.HTTP_201_CREATED
 )
@@ -59,6 +63,7 @@ async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_
     return new_pte_user
 
 
+# submit file
 @app.post(
     "/api/{user}/submit_file",
     response_model=FileResponse,
@@ -103,12 +108,13 @@ async def submit_file(
     return new_file
 
 
+# add_environment
 @app.post(
     "/api/create_environment",
     response_model=EnvironmentResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_environment(
+async def add_environment(
     env: EnvironmentCreate, db: Annotated[AsyncSession, Depends(get_db)]
 ):
     result = await db.execute(
@@ -129,6 +135,7 @@ async def create_environment(
     return new_image
 
 
+# results
 @app.post(
     "/api/add_results",
     response_model=ResultResponse,
@@ -181,3 +188,27 @@ async def add_results(
     await db.commit()
     await db.refresh(new_result)
     return new_result
+
+
+@app.post("/api/result", response_model=GetResult, status_code=status.HTTP_200_OK)
+async def get_results(
+    db: Annotated[AsyncSession, Depends(get_db)], result_keys=ResultIdentify
+):
+    result = await db.execute(
+        select(models.Result.result_json, models.Result.score).where(
+            models.Result.env == result_keys.image,
+            models.Result.test_file == result_keys.fHash,
+            models.Result.testee == result_keys.slu_name,
+        )
+    )
+    content = result.fetchone()
+
+    retrieved = models.GetResult(json=content[0], score=content[1])
+    return retrieved
+
+
+# run_pte
+@app.get("/api/run_pte", response_model=ResultIdentify, status_code=status.HTTP_200_OK)
+async def run_pte(pte=ResultIdentify):
+    run_contianer(pte.image, pte.fHash, pte.slu_name)
+    return pte
