@@ -1,2 +1,2 @@
---@_@--
-select count(*) from takes;
+--@_@-- different file
+select count(*) from takes;     

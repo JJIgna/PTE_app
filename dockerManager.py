@@ -50,7 +50,7 @@ def run_contianer(image: str, fHash: str, slu_name: str):
                                    f"SLU_NAME={slu_name}"],
                             "HostConfig":{
                                 "UsernsMode":""
-                            }
+                            }  
                         }
                         )
         id = c.json()["Id"]
@@ -75,3 +75,5 @@ def list_con():
         for i in content:
           print(i)
           print("\n")
+
+

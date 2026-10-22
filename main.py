@@ -192,8 +192,7 @@ async def add_results(
 
 @app.post("/api/result", response_model=GetResult, status_code=status.HTTP_200_OK)
 async def get_results(
-    db: Annotated[AsyncSession, Depends(get_db)], result_keys=ResultIdentify
-):
+    db: Annotated[AsyncSession, Depends(get_db)], result_keys: ResultIdentify):
     result = await db.execute(
         select(models.Result.result_json, models.Result.score).where(
             models.Result.env == result_keys.image,
@@ -203,12 +202,12 @@ async def get_results(
     )
     content = result.fetchone()
 
-    retrieved = models.GetResult(json=content[0], score=content[1])
+    retrieved = GetResult(json=content[0], score=content[1])
     return retrieved
 
 
 # run_pte
-@app.get("/api/run_pte", response_model=ResultIdentify, status_code=status.HTTP_200_OK)
-async def run_pte(pte=ResultIdentify):
+@app.post("/api/run_pte", response_model=ResultIdentify, status_code=status.HTTP_200_OK)
+async def run_pte(pte: ResultIdentify):
     run_contianer(pte.image, pte.fHash, pte.slu_name)
     return pte
