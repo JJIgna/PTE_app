@@ -12,7 +12,6 @@ if len(argv) == 4:
         with p.open(mode="r+b") as file:
             files = {"file": file}
             c = client.post(f"/api/{argv[1]}/submit_file", files=files)
-            print(c)
             fhash = c.json()["file_hash"]
 
         key = {
@@ -23,11 +22,10 @@ if len(argv) == 4:
 
         # run pte
         r = client.post("/api/run_pte", json=key)
-        print(r)
 
         # get results  
         g = client.post("/api/result", json=key)
-        print(g)
+        print(g.json()["json"])
         
     
 else:

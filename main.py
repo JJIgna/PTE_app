@@ -21,6 +21,7 @@ from schemas import (
     UserResponse,
 )
 
+# uv run fastapi dev --host 0.0.0.0 --port 8000
 # for endpoints that need a db connection db: Annotated[Sessoin, Depends(get_db())]
 # db.app(model)
 

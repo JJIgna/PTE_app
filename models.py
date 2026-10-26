@@ -1,5 +1,6 @@
-from sqlalchemy import ForeignKey, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.schema import PrimaryKeyConstraint
 
 from database import Base
 
@@ -44,15 +45,16 @@ class Result(Base):
     # attributes
     result_json: Mapped[str] = mapped_column(String, nullable=False)
     env: Mapped[str] = mapped_column(
-        String, ForeignKey("environment.image"), primary_key=True
-    )
+        String, ForeignKey("environment.image"))
     test_file: Mapped[str] = mapped_column(
-        String, ForeignKey("file.file_hash"), primary_key=True
-    )
+        String, ForeignKey("file.file_hash"))
     testee: Mapped[str] = mapped_column(
-        String, ForeignKey("pte_user.slu_name"), primary_key=True
-    )
+        String, ForeignKey("pte_user.slu_name"))
     score: Mapped[str] = mapped_column(String, nullable=False)
+
+    __table_args__ = (
+        PrimaryKeyConstraint("env", "test_file", "testee", name="result_pk"),
+    )
 
 
 class Environment(Base):
