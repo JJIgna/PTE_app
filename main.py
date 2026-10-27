@@ -212,3 +212,7 @@ async def get_results(
 async def run_pte(pte: ResultIdentify):
     run_contianer(pte.image, pte.fHash, pte.slu_name)
     return pte
+
+
+# average aggraget endpoints
+
