@@ -214,5 +214,28 @@ async def run_pte(pte: ResultIdentify):
     return pte
 
 
-# average aggraget endpoints
+# average aggregate endpoints
 
+# student average
+# with maxs (testee, image, score) as (
+#   select testee_id, image, max(score::numeric)
+#   from result
+#   group by testee_id, image
+# )
+# select testee, avg(score) as average
+# from maxs
+# group by tesee
+# order by testee
+
+# assingment average
+# with maxs (testee, image, score) as (
+#   select testee_id, image, max(score::numeric)
+#   from result
+#   group by testee_id, image
+# )
+# select image, avg(score) as average
+# from maxs
+# group by image
+# order by image
+
+# class average
