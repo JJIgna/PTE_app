@@ -3,6 +3,12 @@ from sys import argv
 
 from httpx import Client
 
+if argv[1] == "test":
+    url = "http://10.32.95.185:8000"
+    with Client(base_url=url) as client:
+        a = client.get("/api/average/student")
+        print(a.json())
+
 if len(argv) == 4:
     url = "http://10.32.95.185:8000"
     p = Path(f"./{argv[3]}")
