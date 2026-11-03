@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -45,11 +45,14 @@ class Result(Base):
     # attributes
     result_json: Mapped[str] = mapped_column(String, nullable=False)
     image: Mapped[str] = mapped_column(
-        String, ForeignKey("environment.image"), primary_key=True)
+        String, ForeignKey("environment.image"), primary_key=True
+    )
     test_file_hash: Mapped[str] = mapped_column(
-        String, ForeignKey("file.file_hash"), primary_key=True)
+        String, ForeignKey("file.file_hash"), primary_key=True
+    )
     testee_id: Mapped[str] = mapped_column(
-        String, ForeignKey("pte_user.slu_id"), primary_key=True)
+        String, ForeignKey("pte_user.slu_id"), primary_key=True
+    )
     score: Mapped[str] = mapped_column(String, nullable=False)
 
 
@@ -61,3 +64,4 @@ class Environment(Base):
     semester: Mapped[str] = mapped_column(String, nullable=False)
     year: Mapped[str] = mapped_column(String, nullable=False)
     assignment_name: Mapped[str] = mapped_column(String, nullable=False)
+    point_total: Mapped[int] = mapped_column(Numeric, nullable=False)

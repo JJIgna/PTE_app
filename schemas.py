@@ -32,6 +32,10 @@ class FileResponse(FileBase):
 
 class EnvironmentBase(BaseModel):
     image: str = Field(min_length=3, max_length=20)
+    semester: str = Field(min_length=4, max_length=6)
+    year: str = Field(min_length=4, max_length=4)
+    assignment_name: str = Field(min_length=3, max_length=20)
+    point_total: int = Field(max_digits=4)
 
 
 class EnvironmentCreate(EnvironmentBase):

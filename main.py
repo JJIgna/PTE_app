@@ -129,7 +129,11 @@ async def add_environment(
             detail="image already exists",
         )
 
-    new_image = models.Environment(image=env.image)
+    new_image = models.Environment(image=env.image,
+                                   semester=env.semester,
+                                   year=env.year,
+                                   assignment_name=env.assignment_name,
+                                   point_total=env.point_total)
 
     db.add(new_image)
     await db.commit()
@@ -235,8 +239,8 @@ async def stu_avg_ind(db: Annotated[AsyncSession, Depends(get_db)], id):
     user_check = await db.execute(
             select(models.Pte_User).where(models.Pte_User.slu_name == result.testee),
         )
-        existing_user = user_check.scalars().first()
-        if not existing_user:
+    existing_user = user_check.scalars().first()
+    if not existing_user:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="testee does not exist",
@@ -257,3 +261,6 @@ async def slass_avg(db: Annotated[AsyncSession, Depends(get_db)]):
     return result
 
 # class average
+
+
+
