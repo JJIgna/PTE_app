@@ -226,41 +226,42 @@ async def run_pte(pte: ResultIdentify):
 # student average
 @app.get("/api/average/student", status_code=status.HTTP_200_OK)
 async def stu_avg(db: Annotated[AsyncSession, Depends(get_db)]):
-    avg = await db.execute(text("select * from stu_avg"))
+    avg = await db.execute(select(models.stu_grades))
     content = avg.fetchall()
     result = {}
     for r in content:
         result[r[0]] = r[1]
     return result
 
-@app.get("/api/average/student/{slu_id}", status_code=status.HTTP_200_OK)
-async def stu_avg_ind(db: Annotated[AsyncSession, Depends(get_db)], id):
-
-    user_check = await db.execute(
-            select(models.Pte_User).where(models.Pte_User.slu_name == result.testee),
-        )
-    existing_user = user_check.scalars().first()
-    if not existing_user:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="testee does not exist",
-            )
-
-    avg = await db.execute(text("select * from stu_avg where slu_id=:id").bindparams(id=id))
-    content = avg.fetchone()
-    return content
+# @app.get("/api/average/student/{slu_id}", status_code=status.HTTP_200_OK)
+# async def stu_avg_ind(db: Annotated[AsyncSession, Depends(get_db)], id):
+# 
+#     user_check = await db.execute(
+#             select(models.Pte_User).where(models.Pte_User.slu_name == result.testee),
+#         )
+#     existing_user = user_check.scalars().first()
+#     if not existing_user:
+#             raise HTTPException(
+#                 status_code=status.HTTP_400_BAD_REQUEST,
+#                 detail="testee does not exist",
+#             )
+# 
+#     avg = await db.execute(text("select * from stu_avg where slu_id=:id").bindparams(id=id))
+#     content = avg.fetchone()
+#     return content
 
 # assingment average
-@app.get("/api/average/class", status_code=status.HTTP_200_OK)
-async def slass_avg(db: Annotated[AsyncSession, Depends(get_db)]):
-    avg = await db.execute(text("select * from class_avg"))
-    content = avg.fetchall()
-    result = {}
-    for r in content:
-        result[r[0]] = r[1]
-    return result
+# @app.get("/api/average/class", status_code=status.HTTP_200_OK)
+# async def slass_avg(db: Annotated[AsyncSession, Depends(get_db)]):
+#     avg = await db.execute(text("select * from class_avg"))
+#     content = avg.fetchall()
+#     result = {}
+#     for r in content:
+#         result[r[0]] = r[1]
+#     return result
 
 # class average
+
 
 
 
