@@ -1,10 +1,13 @@
 import hashlib
 from contextlib import asynccontextmanager
+from os import getenv
 from typing import Annotated
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, UploadFile, status
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.schema import MetaData
 from sqlalchemy.sql.expression import text
 
 import models
@@ -25,7 +28,6 @@ from schemas import (
 # uv run fastapi dev --host 0.0.0.0 --port 8000
 # for endpoints that need a db connection db: Annotated[Sessoin, Depends(get_db())]
 # db.app(model)
-
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -129,11 +131,13 @@ async def add_environment(
             detail="image already exists",
         )
 
-    new_image = models.Environment(image=env.image,
-                                   semester=env.semester,
-                                   year=env.year,
-                                   assignment_name=env.assignment_name,
-                                   point_total=env.point_total)
+    new_image = models.Environment(
+        image=env.image,
+        semester=env.semester,
+        year=env.year,
+        assignment_name=env.assignment_name,
+        point_total=env.point_total,
+    )
 
     db.add(new_image)
     await db.commit()
@@ -233,9 +237,10 @@ async def stu_avg(db: Annotated[AsyncSession, Depends(get_db)]):
         result[r[0]] = r[1]
     return result
 
+
 # @app.get("/api/average/student/{slu_id}", status_code=status.HTTP_200_OK)
 # async def stu_avg_ind(db: Annotated[AsyncSession, Depends(get_db)], id):
-# 
+#
 #     user_check = await db.execute(
 #             select(models.Pte_User).where(models.Pte_User.slu_name == result.testee),
 #         )
@@ -245,7 +250,7 @@ async def stu_avg(db: Annotated[AsyncSession, Depends(get_db)]):
 #                 status_code=status.HTTP_400_BAD_REQUEST,
 #                 detail="testee does not exist",
 #             )
-# 
+#
 #     avg = await db.execute(text("select * from stu_avg where slu_id=:id").bindparams(id=id))
 #     content = avg.fetchone()
 #     return content
@@ -261,7 +266,3 @@ async def stu_avg(db: Annotated[AsyncSession, Depends(get_db)]):
 #     return result
 
 # class average
-
-
-
-

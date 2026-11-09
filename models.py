@@ -1,6 +1,7 @@
 from sqlalchemy import ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.schema import MetaData, Table
+from sqlalchemy_view_orm import ViewBase, ViewConfig
 
 from database import Base, engine
 
@@ -68,11 +69,3 @@ class Environment(Base):
     point_total: Mapped[int] = mapped_column(Numeric, nullable=False)
 
 
-# aggregate views
-meta = MetaData()
-
-stu_grades = Table("stu_grades", meta, autoload_with=engine)
-
-assingment_avg = Table("assignmnet_avg", meta, autoload_with=engine)
-
-class_avg = Table("class_avg", meta, autoload_with=engine)

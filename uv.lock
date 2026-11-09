@@ -444,6 +444,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
     { name = "sqlalchemy" },
+    { name = "sqlalchemy-vieworm" },
 ]
 
 [package.metadata]
@@ -454,6 +455,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4" },
     { name = "pydantic", specifier = ">=2.13.4" },
     { name = "sqlalchemy", specifier = ">=2.0.51" },
+    { name = "sqlalchemy-vieworm", specifier = ">=0.1.1" },
 ]
 
 [[package]]
@@ -709,6 +711,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/0d/c9/f14fdf71bb8957e0c7e39db69bbdf12b5c80f4ef775fdfa127bf4e0d6760/sqlalchemy-2.0.51-cp314-cp314t-win32.whl", hash = "sha256:9161cfc9efce70d1715f47d6ff40f79c6778c00d53be4fbc09d70301e4b83ba7", size = 2151313, upload-time = "2026-06-15T16:03:39.127Z" },
     { url = "https://files.pythonhosted.org/packages/6a/c6/673e618e6f4f297e126d9b56ea2f6478708f6c1af4e3223835c22e2c3697/sqlalchemy-2.0.51-cp314-cp314t-win_amd64.whl", hash = "sha256:159bb6ba32059f57ad7375a8f50d844dd2f19d14954ecf820cd33e20debd46b2", size = 2186280, upload-time = "2026-06-15T16:03:40.569Z" },
     { url = "https://files.pythonhosted.org/packages/e2/22/dbf013a12ec759e54a34a119e9e217435b3f71b2dd5c61a7ade0a25dae87/sqlalchemy-2.0.51-py3-none-any.whl", hash = "sha256:bb024d8b621d0be75f4f44ecc7c950450026e76d66dc8f791bb5331d7fed59d5", size = 1944334, upload-time = "2026-06-15T16:09:22.418Z" },
+]
+
+[[package]]
+name = "sqlalchemy-vieworm"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "sqlalchemy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fe/64/c5d8273067faccead832096bd06b617ef803cf9e44bcd8c3830720b18d96/sqlalchemy_vieworm-0.1.1.tar.gz", hash = "sha256:1d91b9283e127dc550ae04753161e88841efeb621a40841e143cd197c2c0ac2a", size = 11624, upload-time = "2025-06-30T15:06:08.811Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/c6/8be317f8bb373f541fcf776e5d95a1cd78ad2968a84fee5e2aef9a24366d/sqlalchemy_vieworm-0.1.1-py3-none-any.whl", hash = "sha256:732fc4700e651ba94418c7c2ce618683d1081d9ced42a6d68f8e71c74e3dac83", size = 10029, upload-time = "2025-06-30T15:06:07.158Z" },
 ]
 
 [[package]]
