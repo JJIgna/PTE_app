@@ -5,10 +5,10 @@ from typing import Annotated
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, UploadFile, status
-from sqlalchemy import select
+from sqlalchemy import Numeric, select
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.schema import MetaData
-from sqlalchemy.sql.expression import text
+from sqlalchemy.sql.expression import cast, func
 
 import models
 from database import engine, get_db
@@ -28,6 +28,7 @@ from schemas import (
 # uv run fastapi dev --host 0.0.0.0 --port 8000
 # for endpoints that need a db connection db: Annotated[Sessoin, Depends(get_db())]
 # db.app(model)
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -230,11 +231,22 @@ async def run_pte(pte: ResultIdentify):
 # student average
 @app.get("/api/average/student", status_code=status.HTTP_200_OK)
 async def stu_avg(db: Annotated[AsyncSession, Depends(get_db)]):
-    avg = await db.execute(select(models.stu_grades))
-    content = avg.fetchall()
+    q = await db.execute(
+        select(
+            models.Result.testee_id,
+            models.Result.image,
+            func.max(cast(models.Result.score, Numeric)),
+        )
+        .group_by(models.Result.testee_id, models.Result.image)
+        .order_by(models.Result.testee_id, models.Result.image)
+    )
+    content = q.fetchall()
+    print(len(content))
     result = {}
-    for r in content:
-        result[r[0]] = r[1]
+    for r in range(len(content)):
+        print(content[r])
+        result[content[r][0]] = (content[r][1], content[r][2])
+    print(result)
     return result
 
 
