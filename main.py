@@ -3,12 +3,13 @@ from contextlib import asynccontextmanager
 from os import getenv
 from typing import Annotated
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, UploadFile, status
 from sqlalchemy import Numeric, select
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.schema import MetaData
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import cast, func
+from starlette.responses import RedirectResponse
 
 import models
 from database import engine, get_db
@@ -24,6 +25,8 @@ from schemas import (
     UserCreate,
     UserResponse,
 )
+
+from config import settings
 
 # uv run fastapi dev --host 0.0.0.0 --port 8000
 # for endpoints that need a db connection db: Annotated[Sessoin, Depends(get_db())]
@@ -254,10 +257,8 @@ async def stu_avg(db: Annotated[AsyncSession, Depends(get_db)]):
         .order_by(stu_maxs.c.testee_id)
     )
     content = q.fetchall()
-    print(len(content))
     result = {}
     for r in range(len(content)):
-        print(content[r])
         result[content[r][0]] = float(content[r][1])
     return result
 
@@ -297,10 +298,8 @@ async def stu_avg_specific(db: Annotated[AsyncSession, Depends(get_db)], stu_id)
         .where(stu_maxs.c.testee_id == stu_id)
     )
     content = q.fetchall()
-    print(len(content))
     result = {}
     for r in range(len(content)):
-        print(content[r])
         result[content[r][0]] = float(content[r][1])
     return result
 
@@ -332,10 +331,8 @@ async def assign_avg(db: Annotated[AsyncSession, Depends(get_db)]):
         .order_by(stu_maxs.c.image)
     )
     content = q.fetchall()
-    print(len(content))
     result = {}
     for r in range(len(content)):
-        print(content[r])
         result[content[r][0]] = round(float(content[r][1]), 1)
     return result
 
@@ -376,10 +373,8 @@ async def assign_avg_specific(db: Annotated[AsyncSession, Depends(get_db)], imag
         .where(models.Environment.image == image)
     )
     content = q.fetchall()
-    print(len(content))
     result = {}
     for r in range(len(content)):
-        print(content[r])
         result[content[r][0]] = round(float(content[r][1]), 1)
     return result
 
@@ -411,3 +406,36 @@ async def class_avg(db: Annotated[AsyncSession, Depends(get_db)]):
     )
     content = q.scalar_one()
     return content
+
+
+@app.get("/github-login")
+async def github_login():
+    github_cleint_id = settings.github_client_id
+    return RedirectResponse(
+        f"https://github.com/login/oauth/authorize?client_id={github_cleint_id}",
+        status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    )
+
+
+@app.get("/github-code")
+async def github_code(code: str):
+    github_client_id = settings.github_client_id
+    github_client_secret = settings.github_client_secret
+    params = {
+        "client_id": github_client_id,
+        "client_secret": github_client_secret,
+        "code": code,
+    }
+    headers = {"Accept": "application/json"}
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            url="https://github.com/login/oauth/access_token",
+            params=params,
+            headers=headers,
+        )
+    response_json = response.json()
+    access_token = response_json["access_token"]
+    headers.update({"Authorization": f"Bearer {access_token}"})
+    async with httpx.AsyncClient() as client:
+        response = await client.get("https://api.github.com/user", headers=headers)
+    return response.json()
