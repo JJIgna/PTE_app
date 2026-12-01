@@ -12,6 +12,7 @@ from sqlalchemy.sql.expression import cast, func
 from starlette.responses import RedirectResponse
 
 import models
+from config import settings
 from database import engine, get_db
 from dockerManager import run_contianer
 from schemas import (
@@ -24,9 +25,8 @@ from schemas import (
     ResultResponse,
     UserCreate,
     UserResponse,
+    GitHubPoll
 )
-
-from config import settings
 
 # uv run fastapi dev --host 0.0.0.0 --port 8000
 # for endpoints that need a db connection db: Annotated[Sessoin, Depends(get_db())]
@@ -408,14 +408,33 @@ async def class_avg(db: Annotated[AsyncSession, Depends(get_db)]):
     return content
 
 
+# authentication
+
+
 @app.get("/github-login")
 async def github_login():
-    github_cleint_id = settings.github_client_id
+    github_client_id = settings.github_client_id
     return RedirectResponse(
-        f"https://github.com/login/oauth/authorize?client_id={github_cleint_id}",
-        status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+        f"https://github.com/login/oauth/authorize?client_id={github_client_id}",
+        status_code=status.HTTP_302_FOUND,
     )
 
+@app.get("/gtihub-login2")
+async def github_login2():
+    github_client_id = settings.github_client_id
+    return RedirectResponse(
+        f"https://github.com/login/device/code?client_id={github_client_id}",
+        status_code=status.HTTP_302_FOUND
+    )
+
+@app.post("/github-poll")
+async def github_poll(poll_data: GitHubPoll):
+    github_client_id = settings.github_client_id
+    return RedirectResponse(
+        f"""https://github.com/login/oauth/access_token?client_id={github_client_id}&
+            device_code={poll_data.device_code}&
+            grant_type{poll_data.grant_type}"""
+    )
 
 @app.get("/github-code")
 async def github_code(code: str):

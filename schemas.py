@@ -69,3 +69,7 @@ class ResultIdentify(BaseModel):
 class GetResult(BaseModel):
     json: str
     score: str
+
+class GitHubPoll(BaseModel):
+    device_code: str
+    grant_type: str
