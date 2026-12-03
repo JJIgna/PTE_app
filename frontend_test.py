@@ -1,29 +1,50 @@
+import sys
 import webbrowser
 from time import sleep
 
 import httpx
 
 with httpx.Client() as client:
-    response = client.get("http://10.32.95.185:8000/github-login2")
+    response = client.post("http://10.32.95.185:8000/github-login")
     content = response.json()
-
+print(content)
 
 print(f"""Please enter code: {content["user_code"]} at {content["verification_uri"]} 
-          within the next {content["expires_in"]}. Opening now""")
+          within the next {content["expires_in"]} seconds. Opening in 5 seconds""")
+
+sleep(5)
 
 webbrowser.open_new(content["verification_uri"])
 
 json = {
-    "decive_code": f"{content['decive_code']}",
+    "device_code": f"{content['device_code']}",
     "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
 }
 
-with httpx.Client(base_url="http://10.32.95.185:8000/github-poll") as client:
+token: str
+
+interval = int(content["interval"])
+
+with httpx.Client() as client:
     while True:
-        sleep(content["interval"])
-        response = client.post(json=json)
+        sleep(interval)
+        response = client.post(
+            url="http://10.32.95.185:8000/github-poll",
+            json=json,
+            headers={"Accept": "application/json"},
+        )
         content = response.json()
+        print(content)
+        if "access_token" in content:
+            token = content["access_token"]
+            break
         if content["error"] == "authorization_pending":
             continue
         else:
-            break
+            print(content["error"])
+            sys.exit()
+
+headers = {"Authorization": f"Bearer {token}"}
+with httpx.Client() as client:
+    response = client.get("https://api.github.com/user", headers=headers)
+print(response.json())

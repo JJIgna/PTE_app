@@ -73,3 +73,9 @@ class GetResult(BaseModel):
 class GitHubPoll(BaseModel):
     device_code: str
     grant_type: str
+
+class GitHubResponse(BaseModel):
+    device_code: str = Field()
+    user_code: str = Field()
+    verification_uri: str = Field()
+    interval: str = Field()

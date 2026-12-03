@@ -20,12 +20,13 @@ from schemas import (
     EnvironmentResponse,
     FileResponse,
     GetResult,
+    GitHubPoll,
     ResultCreate,
     ResultIdentify,
     ResultResponse,
     UserCreate,
     UserResponse,
-    GitHubPoll
+    GitHubResponse
 )
 
 # uv run fastapi dev --host 0.0.0.0 --port 8000
@@ -411,30 +412,35 @@ async def class_avg(db: Annotated[AsyncSession, Depends(get_db)]):
 # authentication
 
 
-@app.get("/github-login")
+@app.post("/github-login")
 async def github_login():
     github_client_id = settings.github_client_id
-    return RedirectResponse(
-        f"https://github.com/login/oauth/authorize?client_id={github_client_id}",
-        status_code=status.HTTP_302_FOUND,
-    )
+    with httpx.Client() as client:
+        response = client.post(url="https://github.com/login/device/code",
+                                     data={"client_id": f"{github_client_id}"}, 
+                                     headers={"Accept": "application/json"})
+    content = response.json()
+    return content
 
-@app.get("/gtihub-login2")
-async def github_login2():
+@app.get("/gtihub-login-device")
+async def github_login_device():
     github_client_id = settings.github_client_id
     return RedirectResponse(
         f"https://github.com/login/device/code?client_id={github_client_id}",
-        status_code=status.HTTP_302_FOUND
+        status_code=status.HTTP_302_FOUND,
     )
+
 
 @app.post("/github-poll")
 async def github_poll(poll_data: GitHubPoll):
     github_client_id = settings.github_client_id
-    return RedirectResponse(
-        f"""https://github.com/login/oauth/access_token?client_id={github_client_id}&
-            device_code={poll_data.device_code}&
-            grant_type{poll_data.grant_type}"""
-    )
+    with httpx.Client() as client:
+        return client.post("https://github.com/login/oauth/access_token",
+        data = {"client_id": f"{github_client_id}",
+            "device_code": f"{poll_data.device_code}",
+            "grant_type": f"{poll_data.grant_type}"},
+            headers={"Accept": "application/json"}).json()
+        
 
 @app.get("/github-code")
 async def github_code(code: str):
