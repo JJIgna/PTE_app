@@ -5,8 +5,10 @@ from time import sleep
 import httpx
 
 with httpx.Client() as client:
-    response = client.post("http://10.32.95.185:8000/github-login")
+    response = client.post("http://10.32.95.185:8000/github-login", follow_redirects=True, 
+                          headers={"Accept": "application/json"})
     content = response.json()
+print(response)
 print(content)
 
 print(f"""Please enter code: {content["user_code"]} at {content["verification_uri"]} 
