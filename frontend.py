@@ -3,11 +3,9 @@ from sys import argv
 
 from httpx import Client
 
-if argv[1] == "test":
-    url = "http://10.32.95.185:8000"
-    with Client(base_url=url) as client:
-        a = client.get("/api/average/student")
-        print(a.json())
+import auth
+
+token = auth.get_token()
 
 if len(argv) == 4:
     url = "http://10.32.95.185:8000"
@@ -17,24 +15,24 @@ if len(argv) == 4:
         # submit file
         with p.open(mode="r+b") as file:
             files = {"file": file}
-            c = client.post(f"/api/{argv[1]}/submit_file", files=files)
+            c = client.post(f"/api/{argv[1]}/submit_file/{token}", files=files)
             fhash = c.json()["file_hash"]
 
         key = {
             "image":f"{argv[2]}",
             "fHash":f"{fhash}",
-            "slu_name":f"{argv[1]}"
+            "email":f"{argv[1]}"
         }
 
         # run pte
-        r = client.post("/api/run_pte", json=key)
+        r = client.post(f"/api/run_pte/{token}", json=key)
 
         # get results  
-        g = client.post("/api/result", json=key)
+        g = client.post(f"/api/result/{token}", json=key)
         print(g.json()["json"])
         
     
 else:
     print(
-        "Incorrect number of arguments given. Please give <SLU_Name> <Assignment Name> <Path to Submission File>"
+        "Incorrect number of arguments given. Please give <email> <Assignment Name> <Path to Submission File>"
     )

@@ -46,7 +46,7 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 async def home():
-    return {"gretting": "hello I love testing"}
+    return {"gretting": "hello, I love testing"}
 
 
 # create user
@@ -55,7 +55,7 @@ async def home():
 )
 async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(
-        select(models.Pte_User).where(models.Pte_User.slu_name == user.slu_name),
+        select(models.Pte_User).where(models.Pte_User.email == user.slu_name),
     )
     existing_user = result.scalars().first()
     if existing_user:
@@ -64,25 +64,38 @@ async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_
             detail="User under entered slu email already exists",
         )
 
-    new_pte_user = models.Pte_User(screen_name=user.screen_name, slu_name=user.slu_name)
+    new_pte_user = models.Pte_User(screen_name=user.screen_name, email=user.slu_name, account_type=user.account_type)
 
     db.add(new_pte_user)
     await db.commit()
     db.refresh(new_pte_user)
-    return new_pte_user
+    return {"screen_name": user.screen_name,
+            "slu_name": user.slu_name,
+            "account_type": user.account_type}
 
 
 # submit file
 @app.post(
-    "/api/{user}/submit_file",
+    "/api/{email}/submit_file/{token}",
     response_model=FileResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def submit_file(
-    file: UploadFile, user, db: Annotated[AsyncSession, Depends(get_db)]
+    file: UploadFile, token, email, db: Annotated[AsyncSession, Depends(get_db)]
 ):
+    
+    headers = {"Authorization": f"Bearer {token}"}
+    with httpx.Client() as client:
+        response = client.get("https://api.github.com/user", headers=headers)
+    github_email = response.json()["email"]
+    if github_email != email:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not authenticate user. Given email does not match github email."
+        )
+    
     result = await db.execute(
-        select(models.Pte_User).where(models.Pte_User.slu_name == user),
+        select(models.Pte_User).where(models.Pte_User.email == email),
     )
     existing_user = result.scalars().first()
     if not existing_user:
@@ -107,7 +120,7 @@ async def submit_file(
         )
 
     new_file = models.SubmittedFile(
-        name=file.filename, content=content, owner=user, file_hash=file_hash
+        name=file.filename, content=content, owner_email=email, file_hash=file_hash
     )
 
     db.add(new_file)
@@ -126,6 +139,7 @@ async def submit_file(
 async def add_environment(
     env: EnvironmentCreate, db: Annotated[AsyncSession, Depends(get_db)]
 ):
+    
     result = await db.execute(
         select(models.Environment).where(models.Environment.image == env.image),
     )
@@ -160,7 +174,7 @@ async def add_results(
     result: ResultCreate, db: Annotated[AsyncSession, Depends(get_db)]
 ):
     user_check = await db.execute(
-        select(models.Pte_User).where(models.Pte_User.slu_name == result.testee),
+        select(models.Pte_User).where(models.Pte_User.email == result.testee),
     )
     existing_user = user_check.scalars().first()
     if not existing_user:
@@ -193,9 +207,9 @@ async def add_results(
 
     new_result = models.Result(
         result_json=result.result_json,
-        env=result.env,
-        test_file=result.file,
-        testee=result.testee,
+        image=result.env,
+        test_file_hash=result.file,
+        testee_email=result.testee,
         score=result.score,
     )
 
@@ -205,15 +219,25 @@ async def add_results(
     return new_result
 
 
-@app.post("/api/result", response_model=GetResult, status_code=status.HTTP_200_OK)
+@app.post("/api/result/{token}", response_model=GetResult, status_code=status.HTTP_200_OK)
 async def get_results(
-    db: Annotated[AsyncSession, Depends(get_db)], result_keys: ResultIdentify
+    db: Annotated[AsyncSession, Depends(get_db)], token,  result_keys: ResultIdentify
 ):
+    headers = {"Authorization": f"Bearer {token}"}
+    with httpx.Client() as client:
+        response = client.get("https://api.github.com/user", headers=headers)
+    github_email = response.json()["email"]
+    if github_email != result_keys.email:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not authenticate user. Given email does not match github email."
+        )
+    
     result = await db.execute(
         select(models.Result.result_json, models.Result.score).where(
-            models.Result.env == result_keys.image,
-            models.Result.test_file == result_keys.fHash,
-            models.Result.testee == result_keys.slu_name,
+            models.Result.image == result_keys.image,
+            models.Result.test_file_hash == result_keys.fHash,
+            models.Result.testee_email == result_keys.email,
         )
     )
     content = result.fetchone()
@@ -223,9 +247,20 @@ async def get_results(
 
 
 # run_pte
-@app.post("/api/run_pte", response_model=ResultIdentify, status_code=status.HTTP_200_OK)
-async def run_pte(pte: ResultIdentify):
-    run_contianer(pte.image, pte.fHash, pte.slu_name)
+@app.post("/api/run_pte/{token}", response_model=ResultIdentify, status_code=status.HTTP_200_OK)
+async def run_pte(token, pte: ResultIdentify):
+
+    headers = {"Authorization": f"Bearer {token}"}
+    with httpx.Client() as client:
+        response = client.get("https://api.github.com/user", headers=headers)
+    github_email = response.json()["email"]
+    if github_email != pte.email:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not authenticate user. Given email does not match github email."
+        )    
+    
+    run_contianer(pte.image, pte.fHash, pte.email)
     return pte
 
 

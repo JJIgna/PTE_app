@@ -27,7 +27,7 @@ class Pte_User(Base):
 
     # attributes
     screen_name: Mapped[str] = mapped_column(String, nullable=False)
-    slu_id: Mapped[str] = mapped_column(String, primary_key=True)
+    email: Mapped[str] = mapped_column(String, primary_key=True)
     account_type: Mapped[str] = mapped_column(String, nullable=False)
 
 
@@ -37,7 +37,7 @@ class SubmittedFile(Base):
     # attributes
     name: Mapped[str] = mapped_column(String, nullable=False)
     content: Mapped[str] = mapped_column(String, nullable=False)
-    owner_id: Mapped[str] = mapped_column(String, ForeignKey("pte_user.slu_id"))
+    owner_email: Mapped[str] = mapped_column(String, ForeignKey("pte_user.email"))
     file_hash: Mapped[str] = mapped_column(String, primary_key=True, index=True)
 
 
@@ -52,8 +52,8 @@ class Result(Base):
     test_file_hash: Mapped[str] = mapped_column(
         String, ForeignKey("file.file_hash"), primary_key=True
     )
-    testee_id: Mapped[str] = mapped_column(
-        String, ForeignKey("pte_user.slu_id"), primary_key=True
+    testee_email: Mapped[str] = mapped_column(
+        String, ForeignKey("pte_user.email"), primary_key=True
     )
     score: Mapped[str] = mapped_column(String, nullable=False)
 
@@ -67,5 +67,3 @@ class Environment(Base):
     year: Mapped[str] = mapped_column(String, nullable=False)
     assignment_name: Mapped[str] = mapped_column(String, nullable=False)
     point_total: Mapped[int] = mapped_column(Numeric, nullable=False)
-
-

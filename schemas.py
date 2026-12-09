@@ -3,7 +3,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class UserBase(BaseModel):
     screen_name: str = Field(min_length=1, max_length=50)
-    slu_name: str = Field(min_length=8, max_length=8)
+    slu_name: str = Field(min_length=8, max_length=20)
+    account_type: str = Field()
 
 
 class UserCreate(UserBase):
@@ -16,7 +17,7 @@ class UserResponse(UserBase):
 
 class FileBase(BaseModel):
     name: str
-    owner: str
+    owner_email: str
 
 
 class FileCreate(FileBase):
@@ -35,7 +36,7 @@ class EnvironmentBase(BaseModel):
     semester: str = Field(min_length=4, max_length=6)
     year: str = Field(min_length=4, max_length=4)
     assignment_name: str = Field(min_length=3, max_length=20)
-    point_total: int = Field(max_digits=4)
+    point_total: int = Field()
 
 
 class EnvironmentCreate(EnvironmentBase):
@@ -64,7 +65,7 @@ class ResultResponse(BaseModel):
 class ResultIdentify(BaseModel):
     image: str
     fHash: str
-    slu_name: str
+    email: str
 
 class GetResult(BaseModel):
     json: str
