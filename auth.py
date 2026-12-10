@@ -8,13 +8,11 @@ import httpx
 def get_token():
     with httpx.Client() as client:
         response = client.post(
-            "http://10.32.95.185:8000/github-login",
+            "http://10.32.95.185:8000/auth/github-login",
             follow_redirects=True,
             headers={"Accept": "application/json"},
         )
         content = response.json()
-    print(response)
-    print(content)
 
     print(f"""Please enter code: {content["user_code"]} at {content["verification_uri"]} 
             within the next {content["expires_in"]} seconds. Opening in 5 seconds""")
@@ -36,7 +34,7 @@ def get_token():
         while True:
             sleep(interval)
             response = client.post(
-                url="http://10.32.95.185:8000/github-poll",
+                url="http://10.32.95.185:8000/auth/github-poll",
                 json=json,
                 headers={"Accept": "application/json"},
             )

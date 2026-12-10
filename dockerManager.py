@@ -40,14 +40,14 @@ def list_image():
           print(i)
           print("\n")
 
-def run_contianer(image: str, fHash: str, slu_name: str):
+def run_contianer(image: str, fHash: str, email: str):
     with httpx.Client(transport=transport, base_url=url, headers=auth_header) as client:
         c = client.post("/containers/create",
                         json={
                             "Image":"leviaj/pte:test1",
                             "ENV":[f"IMAGE={image}", 
                                    f"HASH={fHash}",
-                                   f"SLU_NAME={slu_name}"],
+                                   f"SLU_NAME={email}"],
                             "HostConfig":{
                                 "UsernsMode":""
                             }  

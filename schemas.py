@@ -2,9 +2,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class UserBase(BaseModel):
-    screen_name: str = Field(min_length=1, max_length=50)
-    slu_name: str = Field(min_length=8, max_length=20)
-    account_type: str = Field()
+    screen_name: str = Field(min_length=1, max_length=50, description="Screen Name of User")
+    email: str = Field(min_length=8, max_length=20, description="GitHub email of User")
+    account_type: str = Field(description="User Permission Status")
 
 
 class UserCreate(UserBase):
@@ -16,8 +16,8 @@ class UserResponse(UserBase):
 
 
 class FileBase(BaseModel):
-    name: str
-    owner_email: str
+    name: str 
+    owner_email: str 
 
 
 class FileCreate(FileBase):
@@ -27,12 +27,12 @@ class FileCreate(FileBase):
 class FileResponse(FileBase):
     model_config = ConfigDict(from_attributes=True)
 
-    content: str
-    file_hash: str
+    content: str 
+    file_hash: str 
 
 
 class EnvironmentBase(BaseModel):
-    image: str = Field(min_length=3, max_length=20)
+    image: str = Field(min_length=3, max_length=20, description="Name of docker image for specified assignment")
     semester: str = Field(min_length=4, max_length=6)
     year: str = Field(min_length=4, max_length=4)
     assignment_name: str = Field(min_length=3, max_length=20)
@@ -48,16 +48,15 @@ class EnvironmentResponse(EnvironmentBase):
 
 
 class ResultBase(BaseModel):
-    result_json: str
-    env: str
+    result_json: str = Field(description="Raw JSON result from teh autograder")
+    env: str = Field(description="Image")
     file: str
     score: str
-    testee: str
+    testee: str = Field(description="Email of testee")
 
 
-class ResultCreate(BaseModel):
+class ResultCreate(ResultBase):
     pass
-
 
 class ResultResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -72,11 +71,11 @@ class GetResult(BaseModel):
     score: str
 
 class GitHubPoll(BaseModel):
-    device_code: str
-    grant_type: str
+    device_code: str = Field(description="Device code given by GitHub")
+    grant_type: str = Field(description="Grant type given by Github")
 
 class GitHubResponse(BaseModel):
-    device_code: str = Field()
-    user_code: str = Field()
-    verification_uri: str = Field()
-    interval: str = Field()
+    device_code: str = Field(description="Device code given by GitHub")
+    user_code: str = Field(description="Grant type given by Github")
+    verification_uri: str = Field(description="URI to poll for access token")
+    interval: str = Field(description="Interval to wait between polling URI")
