@@ -44,7 +44,7 @@ async def stu_avg(db: Annotated[AsyncSession, Depends(get_db)]):
 
 
 @router.get("/stundet/{stu_id}", status_code=status.HTTP_200_OK)
-async def stu_avg_specific(db: Annotated[AsyncSession, Depends(get_db)], stu_id):
+async def stu_avg_specific(db: Annotated[AsyncSession, Depends(get_db)], stu_id: str):
     result = await db.execute(
         select(models.Pte_User).where(models.Pte_User.slu_id == stu_id),
     )

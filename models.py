@@ -1,9 +1,7 @@
 from sqlalchemy import ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.schema import MetaData, Table
-from sqlalchemy_view_orm import ViewBase, ViewConfig
 
-from database import Base, engine
+from database import Base
 
 # class TableName(Base):
 #    __tablename__ = "table name"

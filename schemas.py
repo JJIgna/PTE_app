@@ -2,7 +2,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class UserBase(BaseModel):
-    screen_name: str = Field(min_length=1, max_length=50, description="Screen Name of User")
+    screen_name: str = Field(
+        min_length=1, max_length=50, description="Screen Name of User"
+    )
     email: str = Field(min_length=8, max_length=20, description="GitHub email of User")
     account_type: str = Field(description="User Permission Status")
 
@@ -16,8 +18,8 @@ class UserResponse(UserBase):
 
 
 class FileBase(BaseModel):
-    name: str 
-    owner_email: str 
+    name: str
+    owner_email: str
 
 
 class FileCreate(FileBase):
@@ -27,12 +29,16 @@ class FileCreate(FileBase):
 class FileResponse(FileBase):
     model_config = ConfigDict(from_attributes=True)
 
-    content: str 
-    file_hash: str 
+    content: str
+    file_hash: str
 
 
 class EnvironmentBase(BaseModel):
-    image: str = Field(min_length=3, max_length=20, description="Name of docker image for specified assignment")
+    image: str = Field(
+        min_length=3,
+        max_length=20,
+        description="Name of docker image for specified assignment",
+    )
     semester: str = Field(min_length=4, max_length=6)
     year: str = Field(min_length=4, max_length=4)
     assignment_name: str = Field(min_length=3, max_length=20)
@@ -58,21 +64,26 @@ class ResultBase(BaseModel):
 class ResultCreate(ResultBase):
     pass
 
+
 class ResultResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
 
 class ResultIdentify(BaseModel):
     image: str
     fHash: str
     email: str
 
+
 class GetResult(BaseModel):
     json: str
     score: str
 
+
 class GitHubPoll(BaseModel):
     device_code: str = Field(description="Device code given by GitHub")
     grant_type: str = Field(description="Grant type given by Github")
+
 
 class GitHubResponse(BaseModel):
     device_code: str = Field(description="Device code given by GitHub")

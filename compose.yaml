@@ -1,6 +1,0 @@
-services:
-  PTE:
-    image: leviaj/pte:arm
-    volumes:
-      - ./submission:/autograder/submission
-      - ./results:/autograder/results

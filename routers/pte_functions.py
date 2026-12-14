@@ -76,7 +76,7 @@ async def create_user(
 async def submit_file(
     file: UploadFile,
     token: Annotated[str, Path(title="user access token")],
-    email,
+    email: str,
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
 
