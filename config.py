@@ -6,8 +6,6 @@ class Settings(BaseSettings):
 
     database_url: str
 
-    pte_version: str
-
     docker_cred: str
 
     github_client_id: str

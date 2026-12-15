@@ -251,6 +251,7 @@ async def get_results(
     "/run_pte/{token}",
     response_model=ResultIdentify,
     status_code=status.HTTP_200_OK,
+    description="Runs the given image to test a file.",
 )
 async def run_pte(
     token: Annotated[str, Path(title="user access token")], pte: ResultIdentify
